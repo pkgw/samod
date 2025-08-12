@@ -90,11 +90,12 @@ impl SaveState {
                         // We're marking these as deleted before we get confirmation that they
                         // are deleted. This is okay, worst case we end up with some extra data
                         // on disk which gets cleared up on next boot.
-                        for key in &compaction.supercedes {
-                            self.on_disk.remove(key);
+                        for old_key in &compaction.supercedes {
+                            if old_key != &key {
+                                self.on_disk.remove(old_key);
+                                self.deletions.insert(old_key.clone());
+                            }
                         }
-                        self.deletions
-                            .extend(std::mem::take(&mut compaction.supercedes));
                         self.compaction = None;
                     }
                 }
